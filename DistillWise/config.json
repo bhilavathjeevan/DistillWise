@@ -1,0 +1,13 @@
+{
+  "feed_kmol_h": 100.0,
+  "feed_light_fraction": 0.45,
+  "distillate_light_fraction": 0.95,
+  "bottoms_light_fraction": 0.05,
+  "relative_volatility": 2.4,
+  "latent_heat_kj_mol": 30.0,
+  "baseline_reflux_factor": 2.0,
+  "maximum_equilibrium_stages": 18,
+  "minimum_reflux_factor": 1.03,
+  "maximum_reflux_factor": 3.0,
+  "sweep_points": 110
+}

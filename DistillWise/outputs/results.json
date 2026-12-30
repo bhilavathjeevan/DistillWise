@@ -1,0 +1,34 @@
+{
+  "model": "Ideal binary, saturated liquid, constant relative volatility and latent heat",
+  "feed_kmol_h": 100.0,
+  "distillate_kmol_h": 44.44444444444445,
+  "bottoms_kmol_h": 55.55555555555555,
+  "feed_light_fraction": 0.45,
+  "distillate_light_fraction": 0.95,
+  "bottoms_light_fraction": 0.05,
+  "minimum_reflux": 1.3520923520923516,
+  "fenske_minimum_stages": 6.7265428302237105,
+  "stage_cap": 18,
+  "baseline": {
+    "reflux_ratio": 2.704184704184703,
+    "fractional_stages": 10.343947430240735,
+    "whole_stages": 11,
+    "feed_contact": 6,
+    "reboiler_kw": 1371.9202608091496,
+    "condenser_kw": 1371.9202608091496,
+    "vapor_kmol_h": 164.63043129709794
+  },
+  "selected": {
+    "reflux_ratio": 1.490402716549505,
+    "fractional_stages": 17.894532734555355,
+    "whole_stages": 18,
+    "feed_contact": 9,
+    "reboiler_kw": 922.3713764998168,
+    "condenser_kw": 922.3713764998168,
+    "vapor_kmol_h": 110.68456517997802
+  },
+  "duty_reduction_vs_baseline_pct": 32.76785810016332,
+  "candidate_count": 110,
+  "feasible_count": 106,
+  "limits": "Grid-search result, illustrative parameters, no capital costs, constant molar overflow, no tray hydraulics or pressure profile"
+}
