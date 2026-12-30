@@ -1,0 +1,65 @@
+{
+  "model": "Raoult-law benzene/toluene with NIST Antoine pure-component vapor pressures; CMO; assumed constant latent heat",
+  "basis": {
+    "pressure_bar": 0.65,
+    "feed_kmol_h": 100.0,
+    "zf": 0.45,
+    "xd": 0.95,
+    "xb": 0.05,
+    "q": 1.0,
+    "latent_heat_kj_mol": 30.0,
+    "stage_cap": 18
+  },
+  "distillate_kmol_h": 44.44444444444445,
+  "bottoms_kmol_h": 55.55555555555555,
+  "minimum_reflux": 1.1665450168006004,
+  "baseline": {
+    "reflux_ratio": 2.333090033601201,
+    "fractional_stages": 9.589358324339612,
+    "whole_stages": 10,
+    "feed_contact": 5,
+    "reboiler_kw": 1234.4777902226672,
+    "condenser_kw": 1234.4777902226672,
+    "rectifying_vapor_kmol_h": 148.13733482672006,
+    "stripping_vapor_kmol_h": 148.13733482672006
+  },
+  "stage_constrained": {
+    "reflux_ratio": 1.24548108150693,
+    "fractional_stages": 17.999999999974957,
+    "whole_stages": 18,
+    "feed_contact": 9,
+    "reboiler_kw": 831.6596598173816,
+    "condenser_kw": 831.6596598173816,
+    "rectifying_vapor_kmol_h": 99.79915917808579,
+    "stripping_vapor_kmol_h": 99.79915917808579
+  },
+  "estimated_reboiler_reduction_pct": 32.630650271369234,
+  "minimum_proxy_cost_case": {
+    "stage_cap": 16,
+    "reflux_ratio": 1.3039514549994458,
+    "fractional_stages": 15.999999999982212,
+    "whole_stages": 16,
+    "feed_contact": 8,
+    "reboiler_kw": 853.3153537034985,
+    "condenser_kw": 853.3153537034985,
+    "rectifying_vapor_kmol_h": 102.39784244441982,
+    "stripping_vapor_kmol_h": 102.39784244441982,
+    "annual_cost_proxy_usd": 369060.9131851195
+  },
+  "stage_caps_evaluated": 17,
+  "sensitivity_cases": 27,
+  "relative_volatility_range": [
+    2.4708646221642603,
+    2.745287532258072
+  ],
+  "temperature_range_k": [
+    339.478540404481,
+    368.856382791221
+  ],
+  "cost_assumptions": {
+    "assumed_annual_hours": 8000,
+    "assumed_heat_cost_usd_per_kwh": 0.04,
+    "assumed_annual_stage_cost_usd": 6000
+  },
+  "limits": "Ideal mixture, constant pressure and molar overflow, approximate heat duties, ideal equilibrium contacts. Proxy excludes condenser/cooling, feed conditioning, pressure/vacuum and equipment costs. No Aspen or experimental validation."
+}

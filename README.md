@@ -1,5 +1,16 @@
 # DistillWise — Binary Distillation and Energy Optimization
 
+## Advanced study (v2)
+
+The [advanced model](advanced/README.md) uses **temperature-dependent ideal benzene/toluene VLE with published NIST Antoine coefficients**, feed-quality balances, stage-constrained reflux search, and an illustrative annual screening-cost proxy. It includes 27 sensitivity scenarios, 17 stage-cap alternatives, 101 equilibrium points and eight new numerical tests.
+
+For the specified 0.65 bar, saturated-liquid design basis, the model estimates 831.66 kW reboiler duty versus 1,234.48 kW at twice minimum reflux (32.63% lower, with 18 rather than 10 theoretical contacts). These are approximate simulation results, not Aspen Plus or experimental data. [Technical notes, assumptions and results](advanced/README.md).
+
+![Advanced VLE and stage construction](advanced/outputs/vle_and_stages.svg)
+
+The rest of this README describes the original constant-alpha benchmark, retained unchanged for comparison.
+
+
 A reproducible, preliminary computational engineering study for Chemical Engineering students. The objective is to find the minimum estimated reboiler duty within a specified theoretical-stage cap, for an illustrative ideal binary separation.
 
 This is a **Python McCabe–Thiele model**, not an Aspen Plus project file. The package includes an Aspen Plus replication guide so you can perform and document a separate rigorous simulation if you have access to a licensed copy.

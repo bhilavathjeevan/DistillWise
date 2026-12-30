@@ -1,0 +1,18 @@
+{
+  "pressure_bar": 0.65,
+  "feed_kmol_h": 100.0,
+  "zf": 0.45,
+  "xd": 0.95,
+  "xb": 0.05,
+  "q": 1.0,
+  "latent_heat_kj_mol": 30.0,
+  "baseline_reflux_factor": 2.0,
+  "stage_cap": 18,
+  "stage_caps": [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25],
+  "pressure_grid_bar": [0.60, 0.65, 0.70],
+  "feed_fraction_grid": [0.35, 0.45, 0.55],
+  "feed_quality_grid": [0.60, 1.0, 1.2],
+  "assumed_annual_hours": 8000,
+  "assumed_heat_cost_usd_per_kwh": 0.04,
+  "assumed_annual_stage_cost_usd": 6000
+}
