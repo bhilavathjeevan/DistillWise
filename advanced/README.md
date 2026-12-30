@@ -1,77 +1,94 @@
-# DistillWise — Advanced Binary Distillation Study
+# Benzene–Toluene Distillation: VLE and Stage-Constrained Reflux Study
 
-This extension compares ideal benzene/toluene vapor–liquid equilibrium (VLE) at specified pressure, determines minimum reflux under different feed thermal conditions, and studies the engineering trade-off between theoretical stages, estimated heat duty and an illustrative annual cost proxy.
+## Abstract
 
-The original constant-relative-volatility model at the repository root is retained as a benchmark. This is a computational study, not an industrial process design or Aspen Plus output. Benzene/toluene is used **for simulation only**.
+The extended model evaluates ideal benzene–toluene distillation using temperature-dependent pure-component vapor pressures. The objective is to estimate the minimum reboiler duty within a specified equilibrium-stage limit and assess sensitivity to pressure, feed composition and feed thermal condition. An illustrative screening-cost proxy quantifies the trade-off between heat duty and theoretical stage count.
 
-## Run the advanced model
+## 1. Design basis
 
-From the repository root:
+| Variable | Reference case |
+|---|---:|
+| Pressure | 0.65 bar |
+| Feed flow | 100 kmol/h |
+| Feed benzene fraction | 0.45 |
+| Distillate benzene target | 0.95 |
+| Bottoms benzene target | 0.05 |
+| Feed quality, q | 1.0 |
+| Representative latent heat | 30 kJ/mol (assumed) |
+| Maximum equilibrium contacts | 18 |
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m advanced.run
-.\.venv\Scripts\python.exe -m unittest discover -s advanced/tests -v
-```
+The baseline reflux ratio is twice the calculated minimum reflux ratio. The equilibrium reboiler counts as a contact; the total condenser does not.
 
-Outputs are generated under `advanced/outputs/`. The eight advanced tests complement the four original tests (`python -m unittest discover -s tests -v`).
+## 2. Thermodynamic model
 
-## Methodology
+The ideal-mixture VLE calculation uses the Antoine saturation-pressure relation,
 
-1. **Property data:** derive ideal VLE from individual vapor pressures using the Antoine relation, with pressure in bar and temperature in kelvin. Validate the pressure against the overlapping coefficient temperature ranges; do not extrapolate.
-2. **Bubble/dew points:** solve Raoult's-law bubble and dew equations numerically using bisection. Check bubble/dew inversion and component balances.
-3. **Feed condition:** use q*x + (1-q)*y = zF for the feed pinch/operating-line intersection. The internal stripping flows change with q. This expression also handles saturated-liquid feed (q=1).
-4. **Equilibrium contacts:** step between the VLE curve and the appropriate rectifying or stripping operating line. Include the equilibrium reboiler, exclude the total condenser, and interpolate the final fractional contact as an approximation.
-5. **Design search:** bracket and bisect reflux to find the lower feasible reflux boundary for a whole-stage cap. The monotonic stage/reflux behavior is checked for the studied system; this is not a rigorous global process optimizer.
-6. **Duty approximation:** estimate reboiler and condenser magnitudes from the stripping/rectifying vapor flows and an assumed 30 kJ/mol latent heat. This is not a rigorous enthalpy model.
-7. **Sensitivity:** independently vary pressure, feed composition and q on a 3 × 3 × 3 grid (27 cases) at a fixed stage cap. Comparing heat duties across q does not establish net process energy savings, since feed conditioning is excluded.
-8. **Screening economics:** compare stage constraints 9–25. Use an illustrative annual proxy combining estimated reboiler energy (8,000 hours/year × 0.04 USD/kWh) and 6,000 USD per equilibrium contact/year. These are assumed weights, not quotations or validated plant costs.
+`log10(Psat) = A − B/(T + C)`,
 
-### Data provenance
+with pressure in bar and temperature in kelvin. Bubble and dew points are found by bisection of the Raoult-law equations. Correlation ranges are checked before evaluation; no extrapolation is used.
 
-The pure-component saturation-pressure correlations are from the NIST Chemistry WebBook, SRD 69, cited with their original experimental references as listed by NIST:
+### Pure-component property data
 
-- [Benzene, Antoine parameters](https://webbook.nist.gov/cgi/cbook.cgi?ID=C71432&Mask=4&Plot=on&Type=ANTOINE) — Eon, Pommier et al. (1971); A = 4.72583, B = 1660.652, C = -1.461, 333.4–373.5 K
-- [Toluene, phase change data / Antoine parameters](https://webbook.nist.gov/cgi/cbook.cgi?ID=C108883&Mask=1E) — Willingham et al. (1945); A = 4.07827, B = 1343.943, C = -53.773, 308.52–384.66 K
+| Compound | A | B | C | Valid temperature (K) |
+|---|---:|---:|---:|---:|
+| Benzene | 4.72583 | 1660.652 | -1.461 | 333.4–373.5 |
+| Toluene | 4.07827 | 1343.943 | -53.773 | 308.52–384.66 |
 
-The engineering model assumes ideal liquid and vapor phases (Raoult's law) and constant molar overflow. The correlations are **pure-component data**, not measured mixture VLE. The temperature interval for the example at 0.65 bar is approximately 339.48–368.86 K, within both stated coefficient ranges. No experimental mixture measurements or licensed simulator results were included.
+Sources: NIST Chemistry WebBook, SRD 69 — [benzene Antoine parameters](https://webbook.nist.gov/cgi/cbook.cgi?ID=C71432&Mask=4&Plot=on&Type=ANTOINE), Eon, Pommier et al. (1971); [toluene phase-change data](https://webbook.nist.gov/cgi/cbook.cgi?ID=C108883&Mask=1E), Willingham et al. (1945). These are pure-component correlations, not measured mixture VLE. The reference-case bubble/dew temperature interval is approximately 339.48–368.86 K.
 
-## Reproduced result — design basis
+## 3. Numerical formulation
 
-Feed 100 kmol/h, 45 mol% benzene, saturated liquid (q=1); distillate/bottoms targets 95 and 5 mol% benzene; 0.65 bar, 18 equilibrium-contact cap. Baseline is twice minimum reflux.
+- **Overall and component balances:** determine distillate and bottoms flow from feed and specified composition targets.
+- **Feed condition:** the feed pinch satisfies `q*x + (1 - q)*y = zF`. Rectifying and stripping flows follow constant molar overflow.
+- **Stage construction:** McCabe–Thiele stepping alternates between the equilibrium curve and operating lines. The final fractional contact is estimated by interpolation and rounded up for constraint evaluation.
+- **Reflux constraint:** bracket and bisect the reflux ratio to find the lower feasible boundary for each stage cap.
+- **Duty estimation:** use the stripping and rectifying vapor flows with a representative latent heat to estimate reboiler and condenser duty magnitudes.
+- **Screening economics:** evaluate the assumed annual reboiler energy cost plus a per-contact annual cost proxy, using 8,000 operating hours/year, 0.04 USD/kWh and 6,000 USD/contact/year. These values are illustrative weights rather than equipment quotations or actual operating costs.
 
-| Quantity | Baseline | Stage-constrained case |
+## 4. Reference-case results
+
+| Quantity | Twice-minimum-reflux baseline | Stage-constrained case |
 |---|---:|---:|
 | Reflux ratio | 2.3331 | 1.2455 |
-| Rounded theoretical contacts | 10 | 18 |
+| Rounded equilibrium contacts | 10 | 18 |
 | Estimated reboiler duty | 1,234.48 kW | 831.66 kW |
-| Distillate flow (kmol/h) | 44.44 | 44.44 |
+| Distillate flow | 44.44 kmol/h | 44.44 kmol/h |
 | Distillate target | 95 mol% | 95 mol% |
 
-The **32.63% lower estimated reboiler duty** is relative to this illustrative baseline. It requires 18 rather than 10 theoretical contacts. The lower feasible reflux lies near the stage boundary and does not include design margin, tray efficiency, or uncertainty allowances. The annual proxy has its minimum at 16 contacts among the specified candidates under the assumed cost weights; it is not a plant cost optimum.
+The constrained case gives a **32.63% reduction in estimated reboiler duty** relative to the reference baseline. The energy reduction is obtained by accepting additional equilibrium stages. Operation at the mathematical stage boundary does not provide design margin.
 
-![Variable VLE and stage stepping](outputs/vle_and_stages.svg)
+![Equilibrium-stage construction and T–x–y curves](outputs/vle_and_stages.svg)
 
-![Stage duty and screening cost curves](outputs/stage_tradeoff.svg)
+## 5. Sensitivity and screening-cost analysis
 
-## Outputs
+The scenario matrix covers three pressures (0.60, 0.65, 0.70 bar), three feed benzene fractions (0.35, 0.45, 0.55) and three feed qualities (0.60, 1.0, 1.2), yielding 27 combinations. The stage constraint is maintained at 18 contacts. Changes in q alter the rectifying and stripping vapor loads; the calculations exclude feed conditioning, so variation in column duties does not establish total process energy savings.
 
-- `outputs/summary.json`: full assumptions, selected case, results and limitations
-- `outputs/vle_curve.csv`: 101 VLE points and temperature-dependent relative volatility
-- `outputs/stage_cost_study.csv`: 17 stage-cap alternatives and cost proxy
-- `outputs/scenario_sensitivity.csv`: 27 pressure/feed composition/feed quality scenarios
-- `outputs/vle_and_stages.svg` and `outputs/stage_tradeoff.svg`: reproducible figures
-- `tests/test_advanced.py`: eight numerical checks
+The stage-cap study examines 17 alternatives, from 9 to 25 theoretical contacts. Under the stated economic proxy, the minimum occurs at a cap of 16 contacts. This is a comparative screening result rather than a validated total annual cost calculation.
 
-## Personal learning experiments
+![Stage count, heat duty and screening-cost curves](outputs/stage_tradeoff.svg)
 
-1. Change the stage cap to 14 and rerun; explain the higher energy requirement.
-2. Compare q=0.6, 1 and 1.2. Derive both internal material balances; explain why reboiler and condenser vapor rates are different.
-3. Explain why ideal Raoult-law VLE is a stronger model than a fixed alpha, and what non-ideality or pressure drop would require.
-4. Add a design margin and uncertainty study for the design stage cap; record your own results in an experiment log.
-5. Compare the model with a separately completed Aspen Plus or independently sourced mixture-VLE calculation. Use verified thermodynamic/enthalpy data and cite your references.
+### Recorded outputs
 
-## Limitations and provenance
+| File | Description |
+|---|---|
+| [`summary.json`](outputs/summary.json) | Model inputs, reference and selected cases |
+| [`vle_curve.csv`](outputs/vle_curve.csv) | 101 equilibrium points and relative volatilities |
+| [`stage_cost_study.csv`](outputs/stage_cost_study.csv) | Results for all 17 stage caps |
+| [`scenario_sensitivity.csv`](outputs/scenario_sensitivity.csv) | Results for all 27 scenarios |
 
-No activity-coefficient model, real vapor-phase corrections, tray hydraulics, heat losses, actual feed-conditioning or enthalpy balance, shell/pressure profile, control system, or mechanical design is included. No real chemical handling is needed. This educational extension was created with ChatGPT assistance, and preserves the original project and its attribution. Any CV description should reflect actual personal study and contributions; do not claim Aspen Plus or measured industrial savings without completing and documenting that work.
+## 6. Numerical verification
+
+The eight extended tests cover bubble/dew inversion, property-range validation, overall/component material balances, feed-condition/internal-flow consistency, regression against the constant-alpha benchmark, feasible reflux boundary, stage/duty trade-offs and feed-quality effects on vapor loads.
+
+Reproduce the study from the repository root:
+
+```bash
+python -m advanced.run
+python -m unittest discover -s advanced/tests -v
+```
+
+## 7. Model limitations
+
+The model assumes ideal liquid and vapor phases, constant pressure, constant molar overflow and a representative latent heat. It does not include activity coefficients, rigorous enthalpy balances, tray hydraulics or efficiency, pressure losses, actual feed-conditioning requirements, detailed capital costs or mechanical design. No industrial data, experimental validation or Aspen Plus simulation is represented.
+
+**Development note:** AI-assisted computational implementation and documentation. All reported values are generated by the included reproducible numerical studies and the stated assumptions.
